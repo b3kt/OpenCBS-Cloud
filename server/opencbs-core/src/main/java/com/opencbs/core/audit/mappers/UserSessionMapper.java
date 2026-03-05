@@ -1,29 +1,31 @@
 package com.opencbs.core.audit.mappers;
 
-import com.opencbs.core.annotations.Mapper;
 import com.opencbs.core.audit.dto.AuditUserSessionsDto;
 import com.opencbs.core.domain.User;
 import com.opencbs.core.domain.UserSession;
 import com.opencbs.core.services.UserService;
 import lombok.RequiredArgsConstructor;
-import org.modelmapper.ModelMapper;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.Named;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.Optional;
 
-@Mapper
+@Mapper(componentModel = "spring")
 @RequiredArgsConstructor
-public class UserSessionMapper {
+public abstract class UserSessionMapper {
 
-    private final UserService userService;
+    @Autowired
+    protected UserService userService;
 
-    public AuditUserSessionsDto mapToAuditDto(UserSession userSession) {
-        ModelMapper mapper = new ModelMapper();
-        AuditUserSessionsDto dto = mapper.map(userSession, AuditUserSessionsDto.class);
+    @Mapping(target = "username", source = "userName", qualifiedByName = "mapUserNameToFullName")
+    @Mapping(target = "dateTime", source = "lastEntryTime")
+    public abstract AuditUserSessionsDto mapToAuditDto(UserSession userSession);
 
-        Optional<User> optionalUser = userService.findByUsername(userSession.getUserName());
-        if (optionalUser.isPresent()) {
-           dto.setUsername(optionalUser.get().getFullName());
-        }
-        return dto;
+    @Named("mapUserNameToFullName")
+    protected String mapUserNameToFullName(String userName) {
+        Optional<User> optionalUser = userService.findByUsername(userName);
+        return optionalUser.map(User::getFullName).orElse(userName);
     }
 }

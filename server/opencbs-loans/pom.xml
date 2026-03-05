@@ -16,16 +16,6 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
 
-    <properties>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <java.version>1.8</java.version>
-        <spring.cloud.version>Dalston.SR1</spring.cloud.version>
-        <snippetsDirectory>${project.build.directory}/generated-snippets</snippetsDirectory>
-        <jsoup.version>1.11.3</jsoup.version>
-        <opencbs.version>0.0.1-SNAPSHOT</opencbs.version>
-    </properties>
-
     <dependencies>
         <dependency>
             <groupId>com.opencbs</groupId>

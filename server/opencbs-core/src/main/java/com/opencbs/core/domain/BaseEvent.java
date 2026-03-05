@@ -2,17 +2,18 @@ package com.opencbs.core.domain;
 
 import com.opencbs.core.domain.enums.EventType;
 import com.opencbs.core.domain.json.ExtraJson;
+import com.opencbs.core.domain.json.ExtraJsonConverter;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import org.hibernate.annotations.Type;
 
-import javax.persistence.Column;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.FetchType;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.MappedSuperclass;
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MappedSuperclass;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -60,7 +61,7 @@ public abstract class BaseEvent extends BaseEntity {
     @Column(name = "rolled_back_date")
     private LocalDateTime rolledBackTime;
 
-    @Type(type = "ExtraJsonType")
+    @Convert(converter = ExtraJsonConverter.class)
     @Column(name = "extra", columnDefinition = "jsonb")
     private ExtraJson extra;
 }

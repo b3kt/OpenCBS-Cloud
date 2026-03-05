@@ -1,10 +1,12 @@
 package com.opencbs.core.repositories.implementations;
 
 import com.opencbs.core.domain.BaseEntity;
-import org.hibernate.Criteria;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Root;
 import org.hibernate.Session;
 
-import javax.persistence.EntityManager;
 
 public abstract class BaseRepository<Tentity extends BaseEntity> {
 
@@ -16,12 +18,24 @@ public abstract class BaseRepository<Tentity extends BaseEntity> {
         this.clazz = clazz;
     }
 
-    protected Criteria createCriteria(String alias) {
-        return getSession().createCriteria(clazz, alias);
+    protected CriteriaBuilder getCriteriaBuilder() {
+        return entityManager.getCriteriaBuilder();
     }
 
-    protected Criteria createCriteria(Class clazz, String alias) {
-        return getSession().createCriteria(clazz, alias);
+    protected CriteriaQuery<Tentity> createCriteriaQuery() {
+        return getCriteriaBuilder().createQuery(clazz);
+    }
+
+    protected CriteriaQuery<Tentity> createCriteriaQuery(Class<Tentity> entityClass) {
+        return getCriteriaBuilder().createQuery(entityClass);
+    }
+
+    protected Root<Tentity> createRoot(CriteriaQuery<Tentity> criteriaQuery) {
+        return criteriaQuery.from(clazz);
+    }
+
+    protected Root<Tentity> createRoot(CriteriaQuery<Tentity> criteriaQuery, Class<Tentity> entityClass) {
+        return criteriaQuery.from(entityClass);
     }
 
     protected EntityManager getEntityManager() {

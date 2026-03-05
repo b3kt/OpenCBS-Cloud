@@ -3,19 +3,20 @@ package com.opencbs.core.domain;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.opencbs.core.domain.enums.StatusType;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Collection;
@@ -23,6 +24,7 @@ import java.util.Collections;
 
 import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 
+@EqualsAndHashCode(callSuper = true)
 @Data
 @Audited
 @Entity

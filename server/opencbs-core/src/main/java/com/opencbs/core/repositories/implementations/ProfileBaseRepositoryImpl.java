@@ -3,13 +3,13 @@ package com.opencbs.core.repositories.implementations;
 import com.opencbs.core.domain.enums.EntityStatus;
 import com.opencbs.core.domain.profiles.Profile;
 import com.opencbs.core.repositories.customs.ProfileBaseRepositoryCustom;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.Query;
+import jakarta.persistence.TypedQuery;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 
-import javax.persistence.EntityManager;
-import javax.persistence.Query;
-import javax.persistence.TypedQuery;
 import java.util.HashMap;
 import java.util.Map;
 

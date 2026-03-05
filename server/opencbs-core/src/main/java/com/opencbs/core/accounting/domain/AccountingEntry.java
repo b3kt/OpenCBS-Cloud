@@ -5,7 +5,7 @@ import com.opencbs.core.domain.BaseEntity;
 import com.opencbs.core.domain.Branch;
 import com.opencbs.core.domain.User;
 import com.opencbs.core.domain.json.ExtraJson;
-import com.opencbs.core.domain.json.ExtraJsonType;
+import com.opencbs.core.domain.json.ExtraJsonConverter;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -13,16 +13,15 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.ResultCheckStyle;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Type;
-import org.hibernate.annotations.TypeDef;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.EntityListeners;
-import javax.persistence.FetchType;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -35,7 +34,6 @@ import java.time.LocalDateTime;
 @Entity
 @EntityListeners(AccountingEntryListener.class)
 @Table(name = "accounting_entries")
-@TypeDef(name = "ExtraJsonType", typeClass = ExtraJsonType.class)
 @SQLDelete(sql = "update accounting_entries set deleted = true where id = ?1", check = ResultCheckStyle.COUNT)
 public class AccountingEntry extends BaseEntity {
 
@@ -67,7 +65,7 @@ public class AccountingEntry extends BaseEntity {
     @Column(name = "description", nullable = false)
     private String description;
 
-    @Type(type = "ExtraJsonType")
+    @Convert(converter = ExtraJsonConverter.class)
     @Column(name = "extra", columnDefinition = "jsonb")
     private ExtraJson extra;
 

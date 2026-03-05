@@ -2,16 +2,16 @@ package com.opencbs.core.repositories.implementations;
 
 import com.opencbs.core.domain.trees.PaymentMethod;
 import com.opencbs.core.repositories.customs.PaymentMethodRepositoryCustom;
-import org.hibernate.Criteria;
-import org.hibernate.criterion.MatchMode;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 
-import javax.persistence.EntityManager;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
 import java.util.List;
 
 @SuppressWarnings("unused")
@@ -24,17 +24,35 @@ public class PaymentMethodRepositoryImpl extends TreeEntityRepositoryImpl<Paymen
 
     @Override
     public Page<PaymentMethod> search(String query, Pageable pageable) {
-        Criteria criteria = createCriteria("payment");
-        criteria.add(Restrictions.ilike("payment.name", query, MatchMode.ANYWHERE));
+        CriteriaBuilder cb = getCriteriaBuilder();
+        CriteriaQuery<PaymentMethod> criteriaQuery = createCriteriaQuery();
+        Root<PaymentMethod> payment = createRoot(criteriaQuery);
 
-        criteria.setFirstResult(pageable.getPageNumber() * pageable.getPageSize());
-        criteria.setMaxResults(pageable.getPageSize());
+        // Add ilike condition for name search
+        Predicate namePredicate = cb.like(
+            cb.lower(payment.get("name")), 
+            "%" + query.toLowerCase() + "%"
+        );
+        criteriaQuery.where(namePredicate);
 
-        List<PaymentMethod> paymentMethods = criteria.list();
+        // Execute query with pagination
+        List<PaymentMethod> paymentMethods = getEntityManager()
+            .createQuery(criteriaQuery)
+            .setFirstResult(pageable.getPageNumber() * pageable.getPageSize())
+            .setMaxResults(pageable.getPageSize())
+            .getResultList();
 
-        criteria.setFirstResult(0);
-        criteria.setProjection(Projections.rowCount());
+        // Count total records
+        CriteriaQuery<Long> countQuery = cb.createQuery(Long.class);
+        Root<PaymentMethod> countRoot = countQuery.from(PaymentMethod.class);
+        Predicate countPredicate = cb.like(
+            cb.lower(countRoot.get("name")), 
+            "%" + query.toLowerCase() + "%"
+        );
+        countQuery.select(cb.count(countRoot)).where(countPredicate);
 
-        return new PageImpl<>(paymentMethods, pageable, (Long) criteria.uniqueResult());
+        Long totalCount = getEntityManager().createQuery(countQuery).getSingleResult();
+
+        return new PageImpl<>(paymentMethods, pageable, totalCount);
     }
 }
